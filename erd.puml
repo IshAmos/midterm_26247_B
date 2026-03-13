@@ -1,0 +1,88 @@
+@startuml
+!theme plain
+top to bottom direction
+skinparam linetype ortho
+
+' Defining the Enum for better clarity in the diagram
+enum "ELocation" as elocation_enum {
+  Province
+  District
+  Sector
+  Cell
+  Village
+}
+
+entity "Location" as location {
+  * id : BIGINT <<generated>>
+  --
+  * name : VARCHAR(255)
+  * code : VARCHAR(255) <<unique>>
+  description : VARCHAR(1000)
+  * type : ELocation <<Enum>>
+  parent_id : BIGINT <<FK>>
+}
+
+entity "User" as user {
+  * id : BIGINT <<generated>>
+  --
+  * email : VARCHAR(255) <<unique>>
+  * username : VARCHAR(255)
+  * password : VARCHAR(255)
+  location_id : BIGINT <<FK>>
+}
+
+entity "UserProfile" as user_profile {
+  * id : BIGINT <<generated>>
+  --
+  firstName : VARCHAR(255)
+  lastName : VARCHAR(255)
+  phoneNumber : VARCHAR(255)
+  address : VARCHAR(255)
+  * user_id : BIGINT <<FK, unique>>
+}
+
+entity "Route" as route {
+  * id : BIGINT <<generated>>
+  --
+  * routeName : VARCHAR(255) <<unique>>
+  * origin : VARCHAR(255)
+  * destination : VARCHAR(255)
+  distanceKm : DOUBLE
+  * location_id : BIGINT <<FK>>
+}
+
+entity "Vehicle" as vehicle {
+  * id : BIGINT <<generated>>
+  --
+  * plateNumber : VARCHAR(255) <<unique>>
+  * type : VARCHAR(255)
+}
+
+entity "VehicleDetail" as vehicle_detail {
+  * id : BIGINT <<generated>>
+  --
+  capacity : INT
+  manufacturer : VARCHAR(255)
+  yearOfManufacture : INT
+  color : VARCHAR(255)
+  * vehicle_id : BIGINT <<FK, unique>>
+}
+
+entity "route_vehicle" as route_vehicle {
+  * route_id : BIGINT <<FK>>
+  * vehicle_id : BIGINT <<FK>>
+}
+
+' Relationships
+location ||--o{ location : "parent-child (Hierarchy)"
+location ||--o{ user : "user residence"
+location ||--o{ route : "hub/destination"
+user ||--|| user_profile : "personal data"
+route ||--|{ route_vehicle : "mapping"
+vehicle ||--|{ route_vehicle : "mapping"
+vehicle ||--|| vehicle_detail : "specifications"
+
+' Connect Location to ELocation enum visually
+location ..> elocation_enum : "uses"
+
+@enduml
